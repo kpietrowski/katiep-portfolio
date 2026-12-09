@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tide: Contraction Timer, Live Family Updates &amp; Breastfeeding Timer for iPhone</title>
+<meta name="description" content="Tide times contractions with one big tap, gives your family a private live page so nobody has to text “any news?”, and becomes a breastfeeding timer once your baby is here. One-time purchase, no subscription.">
+<link rel="canonical" href="https://katiep.me/contractiontimer">
+<meta name="theme-color" content="#F4EEE4">
+
+<!-- Safari shows Apple's own "Open / Get" banner for Tide at the top of the page. -->
+<meta name="apple-itunes-app" content="app-id=6795967947">
+
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://katiep.me/contractiontimer">
+<meta property="og:title" content="Tide: the contraction timer that keeps your family posted">
+<meta property="og:description" content="One tap to time contractions. One private link so family can follow along, no group chat. Then a breastfeeding timer for the weeks after.">
+<meta property="og:image" content="https://katiep.me/contractiontimer/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://katiep.me/contractiontimer/og.jpg">
+<link rel="icon" href="/contractiontimer/icon.png">
+<link rel="apple-touch-icon" href="/contractiontimer/icon.png">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+
+<!--
+  Tide's sales page. Lives at https://katiep.me/contractiontimer
+  (repo kpietrowski/katiep-portfolio, Vercel, cleanUrls). Images are in
+  /contractiontimer/. Colours and type follow the app's own design tokens
+  (Tide repo, docs/design-tokens.md): cream #F4EEE4, ink #5A4E45, rose bars,
+  warm orange active state, Quicksand.
+
+  Download links go to the App Store, except inside Instagram / TikTok /
+  Facebook in-app browsers, which block App Store links: there they go to
+  live.katiep.me/app, which walks people out to Safari first.
+-->
+
+<style>
+:root{
+  --cream:#F4EEE4; --cream-2:#FAF7F2; --card:#FFFDF9;
+  --ink:#5A4E45; --ink-2:#6B564D; --muted:#9C8F80; --soft:#B8AB9C;
+  --rose:#C7918A; --rose-wash:#F1E1DB; --bar:rgba(198,140,132,.32);
+  --orange:#E68F44; --orange-2:#F4B478; --sage:#96AE91; --sage-wash:#E6ECE1;
+  --line:rgba(90,78,69,.10);
+  --radius:22px;
+  --shadow:0 30px 60px -20px rgba(120,90,80,.30), 0 10px 22px -12px rgba(120,90,80,.20);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--cream);color:var(--ink);font-family:"Quicksand",ui-rounded,-apple-system,system-ui,sans-serif;font-weight:500;line-height:1.55;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+img{max-width:100%;display:block}
+a{color:inherit}
+.wrap{max-width:1140px;margin:0 auto;padding:0 24px}
+h1,h2,h3{color:var(--ink-2);line-height:1.08;letter-spacing:-.02em;margin:0;font-weight:700}
+h2{font-size:clamp(2rem,4.4vw,3.1rem)}
+h3{font-size:1.15rem;letter-spacing:-.01em;line-height:1.25}
+p{margin:0}
+.eyebrow{display:inline-block;font-size:.78rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--rose);margin-bottom:14px}
+.lede{font-size:1.15rem;color:var(--muted);max-width:620px}
+.center{text-align:center}
+.center .lede{margin-left:auto;margin-right:auto}
+section{padding:96px 0}
+@media (max-width:720px){section{padding:68px 0}}
+
+/* ---------- nav ---------- */
+.nav{position:sticky;top:0;z-index:20;background:rgba(244,238,228,.82);backdrop-filter:saturate(1.4) blur(14px);-webkit-backdrop-filter:saturate(1.4) blur(14px);border-bottom:1px solid transparent;transition:border-color .2s}
+.nav.scrolled{border-bottom-color:var(--line)}
+.nav .wrap{display:flex;align-items:center;gap:28px;height:68px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:700;font-size:1.2rem;color:var(--ink-2)}
+.brand img{width:36px;height:36px;border-radius:9px;box-shadow:0 2px 6px rgba(90,78,69,.18)}
+.nav-links{display:flex;gap:26px;margin-left:auto}
+.nav-links a{text-decoration:none;font-weight:600;font-size:.95rem;color:var(--muted)}
+.nav-links a:hover{color:var(--ink-2)}
+.btn{display:inline-flex;align-items:center;gap:8px;text-decoration:none;font-weight:700;border-radius:999px;transition:transform .15s,box-shadow .15s}
+.btn:hover{transform:translateY(-1px)}
+.btn-dark{background:var(--ink-2);color:#FFF9F4;padding:11px 20px;font-size:.95rem;box-shadow:0 6px 16px -6px rgba(90,70,60,.5)}
+.btn-dark svg{width:16px;height:16px;fill:currentColor}
+@media (max-width:860px){.nav-links{display:none}.nav .btn-dark{margin-left:auto}}
+
+/* App Store badge, drawn so it matches the palette and needs no external asset */
+.store{display:inline-flex;align-items:center;gap:12px;background:#1E1A17;color:#fff;text-decoration:none;border-radius:14px;padding:11px 22px 11px 18px;box-shadow:0 12px 24px -10px rgba(30,26,23,.55);transition:transform .15s}
+.store:hover{transform:translateY(-2px)}
+.store svg{width:30px;height:30px;fill:#fff}
+.store small{display:block;font-size:.72rem;font-weight:600;opacity:.85;line-height:1.1}
+.store strong{display:block;font-size:1.35rem;font-weight:700;line-height:1.1;letter-spacing:-.01em}
+
+/* ---------- phone frame ---------- */
+.phone{position:relative;aspect-ratio:1206/2622;background:#1E1A17;border-radius:15%/7%;padding:3.2%;box-shadow:var(--shadow)}
+.phone img{width:100%;height:100%;object-fit:cover;border-radius:12.5%/5.9%}
+.phone::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.08);pointer-events:none}
+
+/* ---------- hero ---------- */
+.hero{padding:56px 0 80px;position:relative}
+.hero::before{content:"";position:absolute;inset:-10% -20% auto auto;width:720px;height:720px;background:radial-gradient(closest-side,rgba(244,180,120,.35),transparent);pointer-events:none;z-index:-1}
+.hero .wrap{display:grid;grid-template-columns:1.02fr 1fr;gap:40px;align-items:center}
+.hero h1{font-size:clamp(2.7rem,6.2vw,4.6rem);letter-spacing:-.035em}
+.hero h1 .hl{background:linear-gradient(120deg,var(--orange) 10%,var(--rose) 90%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero .lede{margin:22px 0 30px;font-size:1.2rem}
+.trio{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 28px;padding:0;list-style:none}
+.trio li{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:7px 14px 7px 9px;font-weight:600;font-size:.92rem;color:var(--ink-2)}
+.trio i{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:.75rem;color:#fff}
+.cta-row{display:flex;flex-wrap:wrap;align-items:center;gap:18px}
+.proof{font-size:.92rem;color:var(--muted);line-height:1.4}
+.proof .stars{color:var(--orange);letter-spacing:2px;font-size:1rem}
+.proof b{color:var(--ink-2)}
+.hero-phones{position:relative;height:620px}
+.hero-phones .phone{position:absolute;width:250px}
+.hero-phones .p-mid{left:50%;top:10px;transform:translateX(-50%);z-index:3;width:272px}
+.hero-phones .p-left{left:2%;top:80px;transform:rotate(-8deg);z-index:2;opacity:.97}
+.hero-phones .p-right{right:2%;top:80px;transform:rotate(8deg);z-index:1;opacity:.97}
+.tag{position:absolute;z-index:4;background:var(--card);border-radius:14px;padding:9px 13px;font-size:.82rem;font-weight:700;color:var(--ink-2);box-shadow:0 12px 26px -12px rgba(90,70,60,.4);display:flex;gap:8px;align-items:center;white-space:nowrap}
+.tag .dot{width:8px;height:8px;border-radius:50%;background:var(--sage);box-shadow:0 0 0 4px var(--sage-wash)}
+.tag.t1{left:-2%;top:40px}
+.tag.t2{right:-3%;bottom:70px}
+@media (max-width:980px){
+  .hero .wrap{grid-template-columns:1fr;text-align:center}
+  .hero .lede{margin-left:auto;margin-right:auto}
+  .trio,.cta-row{justify-content:center}
+  .hero-phones{height:560px;max-width:560px;margin:10px auto 0;width:100%}
+}
+@media (max-width:560px){
+  .hero{padding-top:32px}
+  .hero-phones{height:430px}
+  .hero-phones .phone{width:168px}
+  .hero-phones .p-mid{width:190px}
+  .hero-phones .p-left{left:-4%;top:60px}
+  .hero-phones .p-right{right:-4%;top:60px}
+  .tag{font-size:.74rem;padding:7px 10px}
+  .tag.t1{left:0;top:18px}.tag.t2{right:0;bottom:30px}
+}
+
+/* ---------- sound familiar ---------- */
+.familiar{background:var(--cream-2)}
+.familiar h2{max-width:820px;margin:0 auto}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:48px}
+.col{background:var(--card);border-radius:var(--radius);padding:32px;border:1px solid var(--line)}
+.col h3{font-size:.8rem;letter-spacing:.12em;text-transform:uppercase;margin-bottom:18px;color:var(--soft)}
+.col.good{background:linear-gradient(160deg,#FFF6EE,#FBEDE6);border-color:rgba(199,145,138,.25)}
+.col.good h3{color:var(--rose)}
+.col ul{list-style:none;margin:0;padding:0;display:grid;gap:16px}
+.col li{display:grid;grid-template-columns:26px 1fr;gap:10px;font-size:1.04rem;color:var(--ink)}
+.col li::before{content:"";width:22px;height:22px;border-radius:50%;margin-top:2px;background:var(--rose-wash) center/12px no-repeat}
+.col.bad li::before{background-color:#EFE8DF;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M3 3l6 6M9 3l-6 6' stroke='%23B0A392' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E")}
+.col.good li::before{background-color:var(--rose);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 6.2l2.3 2.3 4.7-5' fill='none' stroke='%23fff' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+.bubbles{display:flex;flex-direction:column;gap:6px;margin:0 auto 34px;max-width:300px;align-items:flex-start}
+.bubble{background:#E9E3DA;color:var(--ink);border-radius:18px 18px 18px 6px;padding:8px 14px;font-size:.95rem;font-weight:600;animation:pop .5s both}
+.bubble:nth-child(2){animation-delay:.15s;margin-left:24px}
+.bubble:nth-child(3){animation-delay:.3s;margin-left:8px}
+.bubble:nth-child(4){animation-delay:.45s;margin-left:36px}
+.bubble span{font-weight:500;color:var(--muted);font-size:.8rem;margin-right:6px}
+@keyframes pop{from{opacity:0;transform:translateY(6px) scale(.96)}to{opacity:1;transform:none}}
+@media (max-width:760px){.cols{grid-template-columns:1fr}.col{padding:24px}}
+
+/* ---------- how it works ---------- */
+.steps{display:grid;gap:110px;margin-top:70px}
+.step{display:grid;grid-template-columns:1fr 1fr;gap:70px;align-items:center}
+.step:nth-child(even) .step-media{order:2}
+.step-media{position:relative;display:flex;justify-content:center;gap:18px}
+.step-media::before{content:"";position:absolute;inset:8% 4%;border-radius:40px;background:var(--wash,var(--rose-wash));z-index:-1}
+.step-media .phone{width:min(290px,70%)}
+.step-media .phone.small{width:min(210px,42%);align-self:flex-end;margin-bottom:-20px}
+.num{font-size:.85rem;font-weight:700;color:var(--rose);letter-spacing:.1em}
+.step h2{font-size:clamp(1.8rem,3.6vw,2.6rem);margin:10px 0 18px}
+.step p.body{font-size:1.1rem;color:var(--muted)}
+.checks{list-style:none;margin:24px 0 0;padding:0;display:grid;gap:12px}
+.checks li{display:grid;grid-template-columns:24px 1fr;gap:10px;font-weight:600;color:var(--ink)}
+.checks li::before{content:"";width:22px;height:22px;border-radius:7px;margin-top:1px;background:var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 6.2l2.3 2.3 4.7-5' fill='none' stroke='%23C7918A' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/13px no-repeat;border:1px solid var(--line)}
+.oneway{display:inline-flex;align-items:center;gap:10px;margin-top:22px;background:var(--card);border:1px dashed rgba(199,145,138,.6);border-radius:14px;padding:12px 16px;font-size:.95rem;color:var(--ink-2);font-weight:600}
+.oneway svg{flex:none}
+.recaps{display:flex;gap:10px;margin-top:26px}
+.recaps img{width:31%;border-radius:12px;box-shadow:0 10px 22px -12px rgba(90,70,60,.45)}
+.recaps img:nth-child(1){transform:rotate(-3deg)}
+.recaps img:nth-child(3){transform:rotate(3deg)}
+@media (max-width:860px){
+  .steps{gap:80px}
+  .step{grid-template-columns:1fr;gap:34px}
+  .step:nth-child(even) .step-media{order:0}
+}
+
+/* ---------- features ---------- */
+.features{background:var(--cream-2)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:52px}
+.feat{background:var(--card);border-radius:var(--radius);padding:26px;border:1px solid var(--line)}
+.feat .ic{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;margin-bottom:16px;background:var(--rose-wash)}
+.feat .ic svg{width:22px;height:22px;stroke:var(--ink-2);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.feat p{color:var(--muted);margin-top:8px;font-size:.98rem}
+.group-label{grid-column:1/-1;font-size:.78rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--soft);margin:18px 0 -4px}
+.group-label:first-child{margin-top:0}
+@media (max-width:900px){.grid{grid-template-columns:1fr 1fr}}
+@media (max-width:580px){.grid{grid-template-columns:1fr}}
+
+/* ---------- comparison ---------- */
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:52px;max-width:960px;margin-left:auto;margin-right:auto}
+.compare .col{padding:34px}
+.compare .col.good{position:relative;box-shadow:var(--shadow)}
+.compare .col.good .head{display:flex;align-items:center;gap:10px;margin-bottom:18px}
+.compare .col.good .head img{width:34px;height:34px;border-radius:9px}
+.compare .col.good .head h3{margin:0}
+@media (max-width:760px){.compare{grid-template-columns:1fr}}
+
+/* ---------- story ---------- */
+.story .wrap{display:grid;grid-template-columns:340px 1fr;gap:64px;align-items:center;max-width:1000px}
+.story .portrait{border-radius:28px;overflow:hidden;box-shadow:var(--shadow);aspect-ratio:1/1}
+.story .portrait img{width:100%;height:100%;object-fit:cover}
+.story h2{margin-bottom:22px}
+.story p{font-size:1.12rem;color:var(--ink);margin-bottom:16px}
+.story .sig{font-weight:700;color:var(--rose);font-size:1.2rem;margin-top:6px}
+@media (max-width:820px){.story .wrap{grid-template-columns:1fr;gap:34px}.story .portrait{max-width:320px;margin:0 auto}}
+
+/* ---------- pricing ---------- */
+.pricing{background:var(--cream-2)}
+.price-card{max-width:480px;margin:48px auto 0;background:var(--card);border-radius:30px;padding:40px 36px;box-shadow:var(--shadow);text-align:center;border:1px solid rgba(199,145,138,.22)}
+.price{font-size:4rem;font-weight:700;color:var(--ink-2);letter-spacing:-.04em;line-height:1}
+.price-sub{color:var(--muted);margin:10px 0 26px;font-weight:600}
+.price-card .checks{text-align:left;margin:0 0 30px}
+.price-card .store{width:100%;justify-content:center}
+.fine{font-size:.85rem;color:var(--muted);margin-top:14px}
+
+/* ---------- faq ---------- */
+.faq-list{max-width:780px;margin:48px auto 0;display:grid;gap:12px}
+details{background:var(--card);border-radius:18px;border:1px solid var(--line);padding:0 24px}
+summary{list-style:none;cursor:pointer;padding:20px 0;font-weight:700;color:var(--ink-2);font-size:1.06rem;display:flex;justify-content:space-between;gap:16px;align-items:center}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"";flex:none;width:12px;height:12px;border-right:2px solid var(--soft);border-bottom:2px solid var(--soft);transform:rotate(45deg) translateY(-3px);transition:transform .2s}
+details[open] summary::after{transform:rotate(-135deg) translateY(-3px)}
+details p{padding:0 0 22px;color:var(--muted);font-size:1.02rem}
+
+/* ---------- final cta ---------- */
+.final{padding:40px 0 100px}
+.final-card{background:linear-gradient(150deg,#F7C08D 0%,#E9A27A 45%,#CF8A86 100%);border-radius:36px;padding:72px 32px;text-align:center;color:#FFF9F4;position:relative;overflow:hidden}
+.final-card::before{content:"";position:absolute;width:520px;height:520px;border-radius:50%;left:50%;top:50%;transform:translate(-50%,-50%);border:2px solid rgba(255,255,255,.22);animation:breathe 5.5s ease-in-out infinite}
+.final-card::after{content:"";position:absolute;width:380px;height:380px;border-radius:50%;left:50%;top:50%;transform:translate(-50%,-50%);background:radial-gradient(rgba(255,255,255,.18),transparent 70%);animation:breathe 5.5s ease-in-out infinite reverse}
+@keyframes breathe{0%,100%{transform:translate(-50%,-50%) scale(1)}50%{transform:translate(-50%,-50%) scale(1.06)}}
+.final-card>*{position:relative;z-index:1}
+.final-card h2{color:#fff;max-width:640px;margin:0 auto}
+.final-card p{font-size:1.15rem;opacity:.95;margin:18px auto 30px;max-width:520px}
+.final-card .store{background:#fff;color:var(--ink-2)}
+.final-card .store svg{fill:var(--ink-2)}
+.final-card .fine{color:rgba(255,255,255,.9)}
+
+/* ---------- footer ---------- */
+footer{border-top:1px solid var(--line);padding:44px 0 56px;color:var(--muted);font-size:.92rem}
+footer .wrap{display:flex;flex-wrap:wrap;gap:24px;justify-content:space-between;align-items:flex-start}
+footer nav{display:flex;flex-wrap:wrap;gap:20px}
+footer a{text-decoration:none;font-weight:600}
+footer a:hover{color:var(--ink-2)}
+footer .disc{flex-basis:100%;font-size:.82rem;max-width:760px;line-height:1.5}
+
+/* reveal on scroll */
+.rv{opacity:0;transform:translateY(18px);transition:opacity .7s ease,transform .7s ease}
+.rv.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}.final-card::before,.final-card::after,.bubble{animation:none}}
+</style>
+
+<script type="application/ld+json">
+{
+  "@context":"https://schema.org",
+  "@type":"MobileApplication",
+  "name":"Tide - Contraction Timer",
+  "operatingSystem":"iOS",
+  "applicationCategory":"HealthApplication",
+  "url":"https://katiep.me/contractiontimer",
+  "downloadUrl":"https://apps.apple.com/us/app/tide-contraction-timer/id6795967947",
+  "offers":{"@type":"Offer","price":"9.99","priceCurrency":"USD","description":"One-time unlock. No subscription."},
+  "aggregateRating":{"@type":"AggregateRating","ratingValue":"4.9","ratingCount":"385"}
+}
+</script>
+</head>
+<body>
+
+<header class="nav" id="nav">
+  <div class="wrap">
+    <a class="brand" href="#top"><img src="/contractiontimer/icon.png" alt="" width="36" height="36">Tide</a>
+    <nav class="nav-links">
+      <a href="#how">How it works</a>
+      <a href="#features">Features</a>
+      <a href="#why">Why Tide</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <a class="btn btn-dark dl" href="https://apps.apple.com/us/app/tide-contraction-timer/id6795967947"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.37 12.6c-.02-2.3 1.88-3.4 1.96-3.46-1.07-1.56-2.73-1.77-3.32-1.8-1.41-.14-2.76.83-3.48.83-.72 0-1.83-.81-3-.79-1.55.02-2.97.9-3.77 2.28-1.6 2.79-.41 6.91 1.16 9.17.76 1.1 1.67 2.35 2.87 2.3 1.15-.05 1.59-.75 2.98-.75 1.39 0 1.79.75 3.01.72 1.24-.02 2.03-1.13 2.79-2.24.88-1.28 1.24-2.52 1.26-2.59-.03-.01-2.42-.93-2.46-3.67zM14.1 5.86c.64-.77 1.07-1.85.95-2.92-.92.04-2.03.61-2.69 1.38-.59.68-1.11 1.77-.97 2.82 1.02.08 2.07-.52 2.71-1.28z"/></svg>Download</a>
+  </div>
+</header>
+
+<main id="top">
+
+<!-- ================= HERO ================= -->
+<section class="hero">
+  <div class="wrap">
+    <div>
+      <span class="eyebrow">Contraction timer for iPhone</span>
+      <h1>Labor, without the <span class="hl">group chat.</span></h1>
+      <p class="lede">Tide times your contractions with one big tap, keeps your family posted on a private live page so nobody texts “any news?”, and turns into your breastfeeding timer once the baby’s here.</p>
+      <ul class="trio">
+        <li><i style="background:var(--orange)">1</i>Contraction timer</li>
+        <li><i style="background:var(--rose)">2</i>One-way family feed</li>
+        <li><i style="background:var(--sage)">3</i>Breastfeeding timer</li>
+      </ul>
+      <div class="cta-row">
+        <a class="store dl" href="https://apps.apple.com/us/app/tide-contraction-timer/id6795967947" aria-label="Download Tide on the App Store">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.37 12.6c-.02-2.3 1.88-3.4 1.96-3.46-1.07-1.56-2.73-1.77-3.32-1.8-1.41-.14-2.76.83-3.48.83-.72 0-1.83-.81-3-.79-1.55.02-2.97.9-3.77 2.28-1.6 2.79-.41 6.91 1.16 9.17.76 1.1 1.67 2.35 2.87 2.3 1.15-.05 1.59-.75 2.98-.75 1.39 0 1.79.75 3.01.72 1.24-.02 2.03-1.13 2.79-2.24.88-1.28 1.24-2.52 1.26-2.59-.03-.01-2.42-.93-2.46-3.67zM14.1 5.86c.64-.77 1.07-1.85.95-2.92-.92.04-2.03.61-2.69 1.38-.59.68-1.11 1.77-.97 2.82 1.02.08 2.07-.52 2.71-1.28z"/></svg>
+          <span><small>Download on the</small><strong>App Store</strong></span>
+        </a>
+        <div class="proof"><span class="stars">★★★★★</span><br><b>4.9</b> from 385 ratings · No subscription</div>
+      </div>
+    </div>
+
+    <div class="hero-phones" aria-hidden="true">
+      <div class="phone p-left"><img src="/contractiontimer/family.jpg" alt=""></div>
+      <div class="phone p-mid"><img src="/contractiontimer/active.jpg" alt=""></div>
+      <div class="phone p-right"><img src="/contractiontimer/feeding.jpg" alt=""></div>
+      <div class="tag t1"><span class="dot"></span>Grandma is following along</div>
+      <div class="tag t2">🍼 Next side: Left</div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= SOUND FAMILIAR ================= -->
+<section class="familiar">
+  <div class="wrap center">
+    <div class="bubbles rv" aria-hidden="true">
+      <div class="bubble"><span>Mom</span>any news??</div>
+      <div class="bubble"><span>Aunt Jen</span>Is she still at 4cm?</div>
+      <div class="bubble"><span>Dad</span>Call when you can</div>
+      <div class="bubble"><span>Group chat (14)</span>👀👀👀</div>
+    </div>
+    <span class="eyebrow">Sound familiar?</span>
+    <h2 class="rv">Between contractions is not the time to answer 14 texts.</h2>
+    <div class="cols">
+      <div class="col bad rv">
+        <h3>If this is you…</h3>
+        <ul>
+          <li>You’re timing contractions with a stopwatch and doing the math in your head</li>
+          <li>Your phone won’t stop lighting up with “any news??” from people you love</li>
+          <li>Your partner is copy-pasting the same update into four different threads</li>
+          <li>You want everyone to know what’s happening. You just don’t want to talk to anyone.</li>
+        </ul>
+      </div>
+      <div class="col good rv">
+        <h3>Imagine instead</h3>
+        <ul>
+          <li>One tap when it starts, one when it eases. Tide does the math.</li>
+          <li>You post once, and everyone with your link sees it, live.</li>
+          <li>Family follows along quietly. No replies to read, no threads to answer.</li>
+          <li>When the baby comes, the same app times feeds at 3am.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= HOW IT WORKS ================= -->
+<section id="how">
+  <div class="wrap">
+    <div class="center">
+      <span class="eyebrow">How it works</span>
+      <h2>Three jobs. One calm app.</h2>
+      <p class="lede" style="margin-top:16px">Time labor, keep everyone in the loop, then track feeds through the newborn weeks.</p>
+    </div>
+
+    <div class="steps">
+      <!-- 01 timer -->
+      <div class="step">
+        <div class="step-media rv" style="--wash:#F6E3D3">
+          <div class="phone"><img src="/contractiontimer/timer.jpg" alt="Tide's contraction timer: one big Start button, with how long the last contraction lasted and how far apart they are" loading="lazy"></div>
+        </div>
+        <div class="rv">
+          <span class="num">01 · THE CONTRACTION TIMER</span>
+          <h2>One big button. That’s the whole timer.</h2>
+          <p class="body">Tap when a contraction starts, tap when it eases. Tide shows how long the last one lasted and how far apart they are, in numbers big enough to read mid-wave.</p>
+          <ul class="checks">
+            <li>“Last lasted” and “apart” always on screen, no math</li>
+            <li>A breathing guide traces the button through each contraction</li>
+            <li>A gentle read on where things might be, with your provider one tap away</li>
+            <li>Apple Watch and Lock Screen, so you don’t even have to unlock your phone</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- 02 family feed -->
+      <div class="step">
+        <div class="step-media rv" style="--wash:#F1E1DB">
+          <div class="phone small"><img src="/contractiontimer/updates.jpg" alt="Posting an update from the Tide app" loading="lazy"></div>
+          <div class="phone"><img src="/contractiontimer/family.jpg" alt="The private live page family members see in their browser, with contractions and updates" loading="lazy"></div>
+        </div>
+        <div class="rv">
+          <span class="num">02 · THE ONE-WAY FAMILY FEED</span>
+          <h2>One link. Everyone’s in the loop. Nobody’s in your texts.</h2>
+          <p class="body">Send one private link to the people you love. They see your contractions and every update you post, live, in any browser. No app, no account, no sign-up.</p>
+          <div class="oneway">
+            <svg width="38" height="14" viewBox="0 0 38 14" aria-hidden="true"><path d="M1 7h32M27 1.5 33 7l-6 5.5" fill="none" stroke="#C7918A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            One way, on purpose: they can watch, but there’s no reply box. Nothing to answer.
+          </div>
+          <ul class="checks">
+            <li>Post notes, photos and videos, or dictate hands-free</li>
+            <li>Your partner or doula can post updates for you</li>
+            <li>Announce the baby’s arrival on the same page</li>
+            <li>Stop sharing whenever you like</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- 03 feeding -->
+      <div class="step">
+        <div class="step-media rv" style="--wash:#E6ECE1">
+          <div class="phone"><img src="/contractiontimer/feeding.jpg" alt="Tide's breastfeeding timer showing which side is next and how long since the last feed" loading="lazy"></div>
+        </div>
+        <div class="rv">
+          <span class="num">03 · THE BREASTFEEDING TIMER</span>
+          <h2>Then it’s the feeding timer you’ll use at 3am.</h2>
+          <p class="body">After the birth, Tide switches to feeding. The biggest thing on the screen answers the only question you have at 3am: which side, and how long ago.</p>
+          <ul class="checks">
+            <li>Left and right timer that suggests your next side</li>
+            <li>Add the feeds you forgot to time, and log bottles</li>
+            <li>Each day as a 24-hour strip, so cluster feeding is easy to spot</li>
+            <li>Swipe-through recaps, ready to post to your story</li>
+          </ul>
+          <div class="recaps">
+            <img src="/contractiontimer/recap-1.jpg" alt="Feeding recap card: total hours fed" loading="lazy">
+            <img src="/contractiontimer/recap-2.jpg" alt="Feeding recap card: left side versus right side" loading="lazy">
+            <img src="/contractiontimer/recap-3.jpg" alt="Feeding recap card: bottles" loading="lazy">
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FEATURES ================= -->
+<section class="features" id="features">
+  <div class="wrap">
+    <div class="center">
+      <span class="eyebrow">Everything you need</span>
+      <h2>Labor day and the weeks after. Nothing you won’t use.</h2>
+    </div>
+    <div class="grid">
+      <div class="group-label">During labor</div>
+      <div class="feat rv"><div class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg></div><h3>One-tap contraction timer</h3><p>Start, stop, done. Duration and spacing are tracked for you.</p></div>
+      <div class="feat rv"><div class="ic"><svg viewBox="0 0 24 24"><path d="M5 20V12M10 20V7M15 20v-9M20 20V4"/></svg></div><h3>The pattern at a glance</h3><p>Every contraction as a bar, so you can see them getting longer and closer.</p></div>
+      <div class="feat rv"><div class="ic"><svg viewBox="0 0 24 24"><path d="M3 12h4l2-5 4 10 2-5h6"/></svg></div><h3>Breathing guide</h3><p>A slow in, a longer out, traced around the button while each one runs.</p></div>
+      <div class="group-label">For your people</div>
+      <div class="feat rv" style="--x:1"><div class="ic" style="background:#F1E1DB"><svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1 1M14 10a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1-1"/></svg></div><h3>One-way family feed</h3><p>A private live page they open in any browser. They watch, you don’t answer.</p></div>
+      <div class="feat rv"><div class="ic" style="background:#F1E1DB"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="11" r="2"/><path d="m21 16-5-5-7 8"/></svg></div><h3>Photos, video and voice</h3><p>Post a picture, a clip, or just talk and Tide types it out.</p></div>
+      <div class="feat rv"><div class="ic" style="background:#F1E1DB"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M16 4.5a3 3 0 0 1 0 6M21 20c0-2.6-1.6-4.8-4-5.6"/></svg></div><h3>Partner and doula posting</h3><p>Hand off the updates. They join with a code and post from their own phone.</p></div>
+      <div class="feat rv"><div class="ic" style="background:#F1E1DB"><svg viewBox="0 0 24 24"><path d="M12 21s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.6-7 10-7 10z"/></svg></div><h3>Birth announcement</h3><p>Name, time, weight and length, on the page everyone’s already watching.</p></div>
+      <div class="group-label">After baby arrives</div>
+      <div class="feat rv"><div class="ic" style="background:#E6ECE1"><svg viewBox="0 0 24 24"><path d="M8 3h8M9 3v3l-2 3v10a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2V9l-2-3V3M7 13h10"/></svg></div><h3>Breastfeeding timer</h3><p>Left and right, with your next side suggested. Bottles and missed feeds too.</p></div>
+      <div class="feat rv"><div class="ic" style="background:#E6ECE1"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M3 9h18M8 2v4M16 2v4M7 14h2M11 14h2M15 14h2"/></svg></div><h3>Your day, at a glance</h3><p>A 24-hour strip for every day, with nursing and bottle totals kept apart.</p></div>
+      <div class="feat rv"><div class="ic" style="background:#E6ECE1"><svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10 18h4"/></svg></div><h3>Watch, Lock Screen, no account</h3><p>Glance without unlocking. No sign-up, no ads, nothing to set up.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= COMPARISON ================= -->
+<section id="why">
+  <div class="wrap">
+    <div class="center">
+      <span class="eyebrow">Built different</span>
+      <h2>Most contraction timers stop at the timer.</h2>
+      <p class="lede" style="margin-top:16px">The hard part of labor day isn’t the stopwatch. It’s everything around it.</p>
+    </div>
+    <div class="compare">
+      <div class="col bad rv">
+        <h3>Most contraction timers</h3>
+        <ul>
+          <li>Ads, or a monthly subscription</li>
+          <li>A stopwatch, and nothing for the people waiting on news</li>
+          <li>You text updates out one person at a time</li>
+          <li>Everyone texts back, and you answer between contractions</li>
+          <li>Done the minute the baby arrives</li>
+        </ul>
+      </div>
+      <div class="col good rv">
+        <div class="head"><img src="/contractiontimer/icon.png" alt=""><h3>Tide</h3></div>
+        <ul>
+          <li>One-time $9.99. No subscription, no ads</li>
+          <li>Timer, family feed and feeding timer in one app</li>
+          <li>Post once, and everyone with the link sees it live</li>
+          <li>One way: family watches, nobody waits on a reply</li>
+          <li>Keeps going as your breastfeeding timer</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= STORY ================= -->
+<section class="story">
+  <div class="wrap">
+    <div class="portrait rv"><img src="/contractiontimer/katie.jpg" alt="Katie, who designed and built Tide" loading="lazy"></div>
+    <div class="rv">
+      <span class="eyebrow">Why I built Tide</span>
+      <h2>Hi, I’m Katie.</h2>
+      <p>I design and build the iPhone apps I wish existed, and Tide is the one closest to my heart.</p>
+      <p>Labor is intense enough without wrestling a clunky timer or texting updates to a dozen people between contractions. So Tide does the timing, keeps the people you love in the loop without a single reply to send, and sticks around for the feeds that come after.</p>
+      <p>All so you can stay present for one of the biggest days of your life.</p>
+      <p class="sig">Katie</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= PRICING ================= -->
+<section class="pricing" id="pricing">
+  <div class="wrap center">
+    <span class="eyebrow">One price. No subscription.</span>
+    <h2>Pay once. It’s yours.</h2>
+    <div class="price-card rv">
+      <div class="price">$9.99</div>
+      <div class="price-sub">One-time unlock · Free to download</div>
+      <ul class="checks">
+        <li>One-tap contraction timer with breathing guide</li>
+        <li>Private live family page, as many people as you like</li>
+        <li>Photo, video and voice updates</li>
+        <li>Partner and doula posting</li>
+        <li>Birth announcement</li>
+        <li>Breastfeeding and bottle timer, with recaps</li>
+        <li>Apple Watch and Lock Screen</li>
+        <li>No account, no ads</li>
+      </ul>
+      <a class="store dl" href="https://apps.apple.com/us/app/tide-contraction-timer/id6795967947">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.37 12.6c-.02-2.3 1.88-3.4 1.96-3.46-1.07-1.56-2.73-1.77-3.32-1.8-1.41-.14-2.76.83-3.48.83-.72 0-1.83-.81-3-.79-1.55.02-2.97.9-3.77 2.28-1.6 2.79-.41 6.91 1.16 9.17.76 1.1 1.67 2.35 2.87 2.3 1.15-.05 1.59-.75 2.98-.75 1.39 0 1.79.75 3.01.72 1.24-.02 2.03-1.13 2.79-2.24.88-1.28 1.24-2.52 1.26-2.59-.03-.01-2.42-.93-2.46-3.67zM14.1 5.86c.64-.77 1.07-1.85.95-2.92-.92.04-2.03.61-2.69 1.38-.59.68-1.11 1.77-.97 2.82 1.02.08 2.07-.52 2.71-1.28z"/></svg>
+        <span><small>Download on the</small><strong>App Store</strong></span>
+      </a>
+      <p class="fine">Price shown in US dollars; the App Store shows your local price.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FAQ ================= -->
+<section id="faq">
+  <div class="wrap">
+    <div class="center">
+      <span class="eyebrow">FAQ</span>
+      <h2>Questions, answered.</h2>
+    </div>
+    <div class="faq-list">
+      <details><summary>How do I time contractions with Tide?</summary><p>Tap the big button when a contraction starts and tap it again when it eases. Tide records how long it lasted and how far apart it was from the last one, and shows both at the top of the screen.</p></details>
+      <details><summary>Does my family need to download anything?</summary><p>No. You send them a private link, and it opens as a live page in any browser, on iPhone, Android or a computer. No app, no account.</p></details>
+      <details><summary>Can my family reply or comment?</summary><p>No, and that’s the point. The family feed is one way. They can follow your contractions and updates, but there’s no reply box, so there’s nothing for you to keep up with.</p></details>
+      <details><summary>Who can see my updates?</summary><p>Only people you send your private link to. Nothing is public or searchable, and you can stop sharing at any time.</p></details>
+      <details><summary>Can my partner or doula post updates for me?</summary><p>Yes. Send them an invite code from the app. They join on their own phone and can post updates to the same family page.</p></details>
+      <details><summary>Does the family link expire?</summary><p>No. It keeps working until you stop sharing, however long labor takes.</p></details>
+      <details><summary>Is the breastfeeding timer included?</summary><p>Yes. The same one-time unlock includes the feeding timer, bottle logging and the feeding recaps. After the birth, Tide offers to switch to feeding.</p></details>
+      <details><summary>Does Tide work on Apple Watch?</summary><p>Yes. There’s an Apple Watch app, and the timer shows on your Lock Screen too.</p></details>
+      <details><summary>Is there a subscription?</summary><p>No. Tide is free to download, and one $9.99 purchase unlocks everything for good.</p></details>
+      <details><summary>Is Tide on Android?</summary><p>The Tide app is for iPhone and Apple Watch. The family page works on every phone and computer, so everyone can follow along.</p></details>
+      <details><summary>Is Tide medical advice?</summary><p>No. Tide is a personal timer and journal for recording and sharing your labor. It isn’t a medical device. Always follow the guidance of your doctor or midwife, and in an emergency call your provider or your local emergency number.</p></details>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FINAL CTA ================= -->
+<section class="final">
+  <div class="wrap">
+    <div class="final-card">
+      <h2>Be present for the whole thing.</h2>
+      <p>Tap to time it. Post once to tell everyone. Then put the phone down.</p>
+      <a class="store dl" href="https://apps.apple.com/us/app/tide-contraction-timer/id6795967947">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.37 12.6c-.02-2.3 1.88-3.4 1.96-3.46-1.07-1.56-2.73-1.77-3.32-1.8-1.41-.14-2.76.83-3.48.83-.72 0-1.83-.81-3-.79-1.55.02-2.97.9-3.77 2.28-1.6 2.79-.41 6.91 1.16 9.17.76 1.1 1.67 2.35 2.87 2.3 1.15-.05 1.59-.75 2.98-.75 1.39 0 1.79.75 3.01.72 1.24-.02 2.03-1.13 2.79-2.24.88-1.28 1.24-2.52 1.26-2.59-.03-.01-2.42-.93-2.46-3.67zM14.1 5.86c.64-.77 1.07-1.85.95-2.92-.92.04-2.03.61-2.69 1.38-.59.68-1.11 1.77-.97 2.82 1.02.08 2.07-.52 2.71-1.28z"/></svg>
+        <span><small>Download on the</small><strong>App Store</strong></span>
+      </a>
+      <p class="fine">$9.99 once · No subscription · No account</p>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <a class="brand" href="#top"><img src="/contractiontimer/icon.png" alt="" width="36" height="36">Tide</a>
+    <nav>
+      <a href="#how">How it works</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#faq">FAQ</a>
+      <a href="/privacy">Privacy</a>
+      <a href="/terms">Terms</a>
+      <a href="/contact">Contact</a>
+    </nav>
+    <p class="disc">Tide is a personal timer and journal. It is not a medical device and does not provide medical advice. © 2026 Katie P. Apple, the Apple logo, iPhone and Apple Watch are trademarks of Apple Inc. App Store is a service mark of Apple Inc.</p>
+  </div>
+</footer>
+
+<script>
+(function(){
+  // Instagram, TikTok, Facebook and Snapchat in-app browsers block App Store
+  // links; the redirect page walks people out to Safari first.
+  var ua = navigator.userAgent || "";
+  if (/Instagram|FBAN|FBAV|FB_IAB|TikTok|musical_ly|Bytedance|Snapchat|Line\//i.test(ua)) {
+    document.querySelectorAll("a.dl").forEach(function(a){ a.href = "https://live.katiep.me/app"; });
+  }
+
+  var nav = document.getElementById("nav");
+  addEventListener("scroll", function(){ nav.classList.toggle("scrolled", scrollY > 8); }, {passive:true});
+
+  if ("IntersectionObserver" in window) {
+    var io = new IntersectionObserver(function(es){
+      es.forEach(function(e){ if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } });
+    }, {rootMargin:"0px 0px -8% 0px"});
+    document.querySelectorAll(".rv").forEach(function(el){ io.observe(el); });
+  } else {
+    document.querySelectorAll(".rv").forEach(function(el){ el.classList.add("in"); });
+  }
+})();
+</script>
+</body>
+</html>
