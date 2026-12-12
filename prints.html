@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Watercolor Prints — Katie P</title>
+<meta name="description" content="Watercolor prints by Katie P. One for $20, two for $30, three for $40, plus $5 shipping. Orders close December 15.">
+<link rel="canonical" href="https://katiep.me/prints">
+<meta name="theme-color" content="#FBF7F0">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://katiep.me/prints">
+<meta property="og:title" content="Watercolor prints by Katie P">
+<meta property="og:description" content="One for $20, two for $30, three for $40. Orders close December 15.">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+
+<!--
+  The watercolor print shop. Lives at https://katiep.me/prints.
+  The prints, their stock, the prices and the closing date are all in
+  api/_prints.js; this page only draws what /api/prints tells it. Print
+  images go in /prints/. Paying happens on Stripe's checkout page.
+-->
+
+<style>
+:root{
+  --paper:#FBF7F0; --card:#FFFFFF; --ink:#22201C; --muted:#6F6A61; --line:rgba(34,32,28,.12);
+  --wash-blue:#A9C7D6; --wash-rose:#EBB9B0; --wash-sage:#BFD0B4; --wash-gold:#F1D9A2;
+  --accent:#2F5D6B; --accent-ink:#FFFFFF; --warn:#9A4A2F;
+  --display:"Fraunces",Georgia,serif; --body:"DM Sans",-apple-system,system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--body);line-height:1.55;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit}
+button{font:inherit;color:inherit}
+.wrap{max-width:1040px;margin:0 auto;padding:0 22px}
+
+.top{padding-top:22px;padding-bottom:22px}
+.logo{font-family:var(--display);font-weight:600;font-size:1.25rem;text-decoration:none}
+
+/* Hero: a few soft washes bleeding into the paper behind the heading. */
+.hero{position:relative;text-align:center;padding:34px 0 30px}
+.hero::before{content:"";position:absolute;inset:-60px -40vw -20px;z-index:-1;filter:blur(46px);opacity:.75;
+  background:
+    radial-gradient(34% 60% at 28% 40%,var(--wash-blue),transparent 70%),
+    radial-gradient(30% 55% at 62% 30%,var(--wash-rose),transparent 70%),
+    radial-gradient(28% 50% at 74% 70%,var(--wash-gold),transparent 70%),
+    radial-gradient(26% 50% at 40% 78%,var(--wash-sage),transparent 70%)}
+h1{font-family:var(--display);font-weight:500;font-size:clamp(2.3rem,7vw,3.9rem);line-height:1.05;letter-spacing:-.02em;margin:0 0 14px}
+h1 em{font-style:italic;font-weight:400}
+.lede{max-width:34rem;margin:0 auto;color:var(--muted);font-size:1.06rem}
+
+.deal{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:26px 0 0;padding:0;list-style:none}
+.deal li{background:rgba(255,255,255,.78);border:1px solid var(--line);border-radius:999px;padding:8px 16px;font-weight:500;backdrop-filter:blur(6px)}
+.deal b{font-family:var(--display);font-weight:600;font-size:1.08rem}
+.deadline{margin:18px 0 0;font-weight:600;color:var(--accent)}
+.deadline.closed{color:var(--warn)}
+
+.note{max-width:36rem;margin:26px auto 0;padding:18px 22px;border-radius:18px;background:var(--card);border:1px solid var(--line);text-align:center}
+.note h2{font-family:var(--display);font-weight:500;font-size:1.5rem;margin:0 0 4px}
+.note p{margin:0;color:var(--muted)}
+.note.warn{border-color:rgba(154,74,47,.35);color:var(--warn)}
+
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px;padding:34px 0 150px}
+.print{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px;box-shadow:0 18px 34px -24px rgba(60,50,30,.35)}
+/* The picture sits whole on a paper mat, so no print is ever cropped. */
+.art{position:relative;aspect-ratio:5/7;border-radius:12px;overflow:hidden;background:
+    radial-gradient(60% 50% at 30% 30%,var(--wash-blue),transparent 70%),
+    radial-gradient(55% 50% at 72% 62%,var(--wash-rose),transparent 70%),
+    radial-gradient(50% 45% at 40% 82%,var(--wash-sage),transparent 70%),#F6F1E8}
+.art img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#F6F1E8}
+.print.gone .art{filter:grayscale(.7);opacity:.6}
+.info{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:14px 4px 2px}
+.title{font-family:var(--display);font-weight:500;font-size:1.22rem;line-height:1.2;margin:0}
+.size{color:var(--muted);font-size:.9rem;white-space:nowrap}
+.left{margin:0 4px;font-size:.9rem;color:var(--muted)}
+.left:empty{display:none}
+.pick{padding-top:12px}
+
+.pick{margin-top:auto}
+.add,.step{width:100%;min-height:48px;border-radius:999px}
+.add{border:1.5px solid var(--ink);background:transparent;font-weight:600;cursor:pointer;transition:background .15s,color .15s}
+.add:hover{background:var(--ink);color:#fff}
+.add:disabled{border-color:var(--line);color:var(--muted);cursor:default;background:transparent}
+.step{display:flex;align-items:center;justify-content:space-between;background:var(--ink);color:#fff;padding:0 6px}
+.step button{width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;font-size:1.3rem;line-height:1;cursor:pointer}
+.step button:disabled{opacity:.35;cursor:default}
+.step span{font-weight:600;white-space:nowrap}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+
+/* The order bar stays in reach at the bottom once something is picked. */
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:5;padding:12px 0 calc(12px + env(safe-area-inset-bottom));background:rgba(251,247,240,.94);backdrop-filter:blur(10px);border-top:1px solid var(--line);transform:translateY(110%);transition:transform .25s ease}
+.bar.on{transform:none}
+.bar .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.sum{min-width:0}
+.sum strong{display:block;font-family:var(--display);font-weight:600;font-size:1.15rem}
+.sum small{display:block;color:var(--muted);font-size:.9rem}
+.pay{flex:none;min-height:52px;padding:0 26px;border:0;border-radius:999px;background:var(--accent);color:var(--accent-ink);font-weight:600;font-size:1.02rem;cursor:pointer}
+.pay:disabled{opacity:.6;cursor:default}
+.oops{margin:0 0 8px;color:var(--warn);font-weight:600;font-size:.93rem}
+
+.status{padding:60px 0 120px;text-align:center;color:var(--muted)}
+footer{padding-bottom:130px;text-align:center;color:var(--muted);font-size:.9rem}
+@media (max-width:900px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));max-width:640px;margin:0 auto}}
+@media (max-width:560px){
+  .grid{gap:14px}
+  .print{padding:10px;border-radius:16px}
+  .info{flex-direction:column;gap:0}
+  .title{font-size:1.05rem}
+  .pay{padding:0 18px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top wrap"><a class="logo" href="/">katie p.</a></header>
+
+<main class="wrap">
+  <section class="hero">
+    <h1>Watercolor <em>prints</em></h1>
+    <p class="lede">Prints of my watercolor paintings, in small batches. Pick the ones you love; the more you choose, the less each one costs.</p>
+    <ul class="deal" aria-label="Prices">
+      <li><b>1</b> for <b>$20</b></li>
+      <li><b>2</b> for <b>$30</b></li>
+      <li><b>3</b> for <b>$40</b></li>
+      <li>+ <b>$5</b> shipping</li>
+    </ul>
+    <p class="deadline" id="deadline">Order by Tuesday, December 15</p>
+  </section>
+
+  <div id="note" aria-live="polite"></div>
+  <div id="shop"><p class="status">Loading the prints…</p></div>
+</main>
+
+<footer class="wrap">Ships within the US. Payment is handled securely by Stripe. Questions? <a href="/contact.html">Get in touch</a>.</footer>
+
+<div class="bar" id="bar">
+  <div class="wrap">
+    <div class="sum">
+      <p class="oops" id="oops" role="alert" hidden></p>
+      <strong id="sumMain"></strong>
+      <small id="sumHint"></small>
+    </div>
+    <button class="pay" id="pay" type="button">Checkout</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  var shop = document.getElementById('shop'), note = document.getElementById('note');
+  var bar = document.getElementById('bar'), pay = document.getElementById('pay');
+  var sumMain = document.getElementById('sumMain'), sumHint = document.getElementById('sumHint');
+  var oops = document.getElementById('oops'), deadline = document.getElementById('deadline');
+  var data = null, cart = {};
+  // Customers aren't shown how many copies are left. `caps` only learns a limit
+  // when checkout turns an order down for asking for more than there are.
+  var caps = {};
+  // Katie's own view (counts under each print): open /prints#admin once on a device.
+  var adminKey = null;
+  try {
+    if (location.hash === '#admin') {
+      var typed = prompt('Admin password');
+      if (typed) localStorage.setItem('printsAdmin', typed);
+      history.replaceState(null, '', location.pathname + location.search);
+    }
+    adminKey = localStorage.getItem('printsAdmin');
+  } catch (e) {}
+  var auth = adminKey ? { Authorization: 'Bearer ' + adminKey } : {};
+
+  var money = function (cents) { return '$' + (cents % 100 ? (cents / 100).toFixed(2) : cents / 100); };
+  var count = function () { return Object.keys(cart).reduce(function (n, id) { return n + cart[id]; }, 0); };
+  var esc = function (s) { var d = document.createElement('div'); d.textContent = s; return d.innerHTML; };
+
+  function showNote(title, text, warn) {
+    note.innerHTML = '<div class="note' + (warn ? ' warn' : '') + '"><h2>' + esc(title) + '</h2><p>' + esc(text) + '</p></div>';
+  }
+
+  function render() {
+    // Never keep in the cart what can't be bought.
+    data.prints.forEach(function (p) {
+      if (p.soldOut) caps[p.id] = 0;
+      if (caps[p.id] !== undefined && (cart[p.id] || 0) > caps[p.id]) cart[p.id] = caps[p.id];
+      if (!cart[p.id]) delete cart[p.id];
+    });
+    var full = count() >= data.pricing.max;
+
+    shop.innerHTML = '<div class="grid">' + data.prints.map(function (p) {
+      var q = cart[p.id] || 0, gone = p.soldOut, capped = caps[p.id] !== undefined && q >= caps[p.id];
+      var left = gone ? 'Sold out' : '';
+      if (data.admin) left = p.left + ' left of ' + p.stock + ' (only you see this)';
+      var pick = !data.open ? '' : gone
+        ? '<button class="add" disabled>Sold out</button>'
+        : q
+          ? '<div class="step"><button type="button" data-id="' + p.id + '" data-d="-1" aria-label="Remove one ' + esc(p.title) + '">−</button>' +
+            '<span aria-live="polite">' + q + ' added</span>' +
+            '<button type="button" data-id="' + p.id + '" data-d="1" aria-label="Add another ' + esc(p.title) + '"' + (capped || full ? ' disabled' : '') + '>+</button></div>'
+          : '<button class="add" type="button" data-id="' + p.id + '" data-d="1"' + (full ? ' disabled' : '') + '>Add to order</button>';
+      return '<article class="print' + (gone ? ' gone' : '') + '">' +
+        '<div class="art"><img src="' + esc(p.image) + '" alt="' + esc(p.title) + ', watercolor print" loading="lazy" onerror="this.remove()"></div>' +
+        '<div class="info"><h2 class="title">' + esc(p.title) + '</h2>' + (p.size ? '<span class="size">' + esc(p.size) + '</span>' : '') + '</div>' +
+        '<p class="left">' + left + '</p>' +
+        '<div class="pick">' + pick + '</div></article>';
+    }).join('') + '</div>';
+
+    var n = count(), pr = data.pricing;
+    bar.classList.toggle('on', data.open && n > 0);
+    if (n) {
+      var price = pr.first + pr.extra * (n - 1);
+      sumMain.textContent = n + (n === 1 ? ' print' : ' prints') + ' · ' + money(price) + ' + ' + money(pr.shipping) + ' shipping';
+      sumHint.textContent = full ? 'That’s the most for one order.' : 'Add another for just ' + money(pr.extra) + ' more.';
+      pay.textContent = 'Checkout · ' + money(price + pr.shipping);
+    }
+
+    var day = new Date(data.closesAt - 1).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'America/New_York' });
+    deadline.textContent = data.open ? 'Order by ' + day : 'Orders closed on ' + day;
+    deadline.classList.toggle('closed', !data.open);
+  }
+
+  shop.addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-id]');
+    if (!b || b.disabled) return;
+    var id = b.getAttribute('data-id');
+    cart[id] = (cart[id] || 0) + Number(b.getAttribute('data-d'));
+    oops.hidden = true;
+    render();
+    var again = shop.querySelector('button[data-id="' + id + '"][data-d="' + b.getAttribute('data-d') + '"]') || shop.querySelector('button[data-id="' + id + '"]');
+    if (again) again.focus();
+  });
+
+  pay.addEventListener('click', function () {
+    pay.disabled = true; pay.textContent = 'One moment…'; oops.hidden = true;
+    fetch('/api/prints', {
+      method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json' }, auth),
+      body: JSON.stringify({ items: Object.keys(cart).map(function (id) { return { id: id, qty: cart[id] }; }) })
+    }).then(function (r) { return r.json(); }).then(function (j) {
+      if (j.url) { location.href = j.url; return; }
+      if (j.prints) data = j;
+      if (j.error === 'sold_out') {
+        caps[j.id] = j.left;
+        var p = data.prints.filter(function (x) { return x.id === j.id; })[0];
+        j.message = j.left < 1 ? '“' + p.title + '” just sold out.'
+          : 'There aren’t that many of “' + p.title + '” left, so your order has been adjusted.';
+      }
+      if (j.error === 'closed') data.open = false;
+      oops.textContent = j.message || 'Something went wrong. Please try again.'; oops.hidden = false;
+      pay.disabled = false; render();
+    }).catch(function () {
+      oops.textContent = 'Couldn’t reach checkout. Please try again.'; oops.hidden = false;
+      pay.disabled = false; render();
+    });
+  });
+
+  // Coming back from a checkout that was left open: the button must work again.
+  window.addEventListener('pageshow', function (e) { if (e.persisted) { pay.disabled = false; if (data) render(); } });
+
+  var back = /[?&](paid|cancelled)=[\w-]+/.exec(location.search);
+  fetch('/api/prints' + (back ? '?' + back[0].slice(1) : ''), { headers: auth }).then(function (r) {
+    if (!r.ok) throw new Error(r.status);
+    return r.json();
+  }).then(function (j) {
+    data = j;
+    if (adminKey && !j.admin) { try { localStorage.removeItem('printsAdmin'); } catch (e) {} alert('That admin password didn’t match.'); }
+    if (back) history.replaceState(null, '', location.pathname);
+    if (j.order) showNote('Thank you!', 'Your order is in. I’ll get it packed up and in the mail.');
+    else if (!j.open) showNote('Orders are closed', 'Thanks so much to everyone who ordered. Check back for the next batch.');
+    render();
+  }).catch(function () {
+    shop.innerHTML = '<p class="status">The prints couldn’t load. Please refresh the page.</p>';
+  });
+})();
+</script>
+</body>
+</html>
