@@ -75,13 +75,11 @@
   .huge .step > span:not(.lead) { flex:1 1 auto; min-width:0; }
   .huge .step .dots { font-weight:800; letter-spacing:1px; }
   .huge .step .ext  { font-weight:800; }
-  /* Instagram's menu item under step 2, drawn as text (Katie, 2026-12-17): the
-     icon, then the words left-aligned, wrapping like the real menu does. */
-  .huge .shot { display:flex; align-items:center; gap:12px; width:210px; max-width:100%; margin:10px 0 0;
-    padding:12px 16px; border-radius:14px; background:rgba(255,255,255,.35);
-    border:1.5px solid rgba(17,17,17,.14); box-shadow:0 6px 18px rgba(0,0,0,.12);
-    text-align:left; font-size:17px; font-weight:400; line-height:1.2; color:var(--ink); }
-  .huge .shot svg { flex:none; width:26px; height:26px; }
+  /* Step 2 is "Tap" and a picture of Instagram's menu item, in place of the
+     words (Katie, 2026-12-17). */
+  .huge .step-shot { align-items:center; }
+  .huge .shot { display:block; width:210px; max-width:100%; height:auto;
+    border-radius:14px; border:1.5px solid rgba(17,17,17,.14); box-shadow:0 6px 18px rgba(0,0,0,.12); }
 
   /*
     The non-iPhone view scrolls, so the fixed logo would sit on top of it. That
@@ -114,14 +112,8 @@
     <!-- Escape view: the first and only thing an Instagram visitor sees. -->
     <div class="huge" id="huge">
       <div class="step"><span class="lead">1. Tap</span> <span class="dots">"•••"</span></div>
-      <div class="step"><span class="lead">2. Tap</span> <span><span class="ext" id="escape-verb">Open in external browser</span>
-        <!-- Instagram's menu item, under the words, so it lines up with them (Katie, 2026-12-17). -->
-        <div class="shot" id="escape-shot" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M19 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h4"/>
-          </svg>
-          <span>Open in external browser</span>
-        </div></span></div>
+      <div class="step step-shot"><span class="lead">2. Tap</span> <span id="escape-verb"><img class="shot"
+        src="/onetake/open-external-browser.png" width="210" height="69" alt="Open in external browser"></span></div>
     </div>
 
     <!-- Android, desktop, anything that isn't an iPhone. -->
@@ -189,9 +181,8 @@
       // browser". Naming the wrong one sends people hunting for a menu item
       // that isn't there.
       if (isAndroid) {
-        document.getElementById("escape-verb").textContent = "Open in Chrome";
-        // The screenshot is the iPhone menu item, so it would only mislead here.
-        document.getElementById("escape-shot").style.display = "none";
+        // The picture is the iPhone menu item; Android gets the words instead.
+        document.getElementById("escape-verb").innerHTML = '<span class="ext">Open in Chrome</span>';
       }
       // x-safari- forces Safari and is iOS-only. Most of the time this alone
       // completes the journey and the instructions are never read.
