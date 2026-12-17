@@ -45,7 +45,12 @@
 
   #iab { display:none; }
   /* Arrow sweeping up from underneath, tip pointing at the ••• in the top right. */
-  .arrow { position:fixed; top:6px; right:34px; z-index:30; width:120px; height:120px; pointer-events:none; }
+  /* The tip sits 16px in from the drawing's right edge, and Instagram's •••
+     is centred 34px from the screen's right edge, so right:18px puts the tip
+     straight under it. After a pull to refresh Instagram slides the page up
+     underneath its own bar; the safe-area inset moves the arrow back below it
+     (Katie, 2026-12-17). */
+  .arrow { position:fixed; top:calc(env(safe-area-inset-top, 0px) + 6px); right:18px; z-index:30; width:120px; height:120px; pointer-events:none; }
   /* Plays once when the page opens: the line draws up toward the •••, then the head lands. */
   .arrow .line { stroke-dasharray:1; stroke-dashoffset:1; animation:arrow-draw .7s cubic-bezier(.3,.7,.4,1) .35s forwards; }
   .arrow .head { opacity:0; transform-origin:104px 12px; animation:arrow-head .3s cubic-bezier(.3,1.6,.5,1) .95s forwards; }
