@@ -180,6 +180,10 @@
 
     /* ---- 1. in-app browser: the App Store link does nothing until they leave ---- */
     if (inApp || preview) {
+      /* Arrived inside Instagram's (or another app's) browser. Against
+         "onetake-store" below, this says how many people get out of it:
+         /track?stats=onetake-inapp and /track?stats=onetake-store. */
+      if (!preview) hit("onetake-inapp");
       document.getElementById("iab").style.display = "block";
       show("huge");
       // Instagram on Android says "Open in Chrome"; iOS says "Open in external
@@ -199,6 +203,8 @@
 
     /* ---- 2. iPhone: straight through ---- */
     if (isIOS) {
+      /* An iPhone in a real browser: on its way to the App Store. */
+      hit("onetake-store");
       setTimeout(function () { location.href = APP_STORE; }, 350);
       return;
     }
